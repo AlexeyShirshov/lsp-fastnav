@@ -1,3 +1,4 @@
 /fastnav
 *.test
 coverage.out
+dist/
