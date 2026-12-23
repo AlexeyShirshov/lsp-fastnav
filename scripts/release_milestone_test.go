@@ -171,7 +171,15 @@ func prepareEnv(tag, commit string) map[string]string {
 func TestReleaseMilestonePrepare(t *testing.T) {
 	t.Run("creates annotated tag and is idempotent", func(t *testing.T) {
 		workDir, commit := setupGitOrigin(t)
-		out, err := runScript(t, workDir, "prepare", prepareEnv("v0.1.1", commit))
+		// Simulate a CI runner, which has no git identity configured:
+		// annotated tag creation must fall back to the bot identity.
+		runGit(t, workDir, "config", "--unset", "user.name")
+		runGit(t, workDir, "config", "--unset", "user.email")
+		env := prepareEnv("v0.1.1", commit)
+		env["HOME"] = t.TempDir()
+		env["XDG_CONFIG_HOME"] = filepath.Join(env["HOME"], ".config")
+		env["GIT_CONFIG_NOSYSTEM"] = "1"
+		out, err := runScript(t, workDir, "prepare", env)
 		if err != nil {
 			t.Fatalf("prepare failed: %v\n%s", err, out)
 		}
@@ -179,7 +187,7 @@ func TestReleaseMilestonePrepare(t *testing.T) {
 		if !strings.Contains(listing, commit+"\trefs/tags/v0.1.1^{}") && !strings.Contains(listing, commit+"\trefs/tags/v0.1.1") {
 			t.Fatalf("remote tag listing %q does not contain commit %s", listing, commit)
 		}
-		out, err = runScript(t, workDir, "prepare", prepareEnv("v0.1.1", commit))
+		out, err = runScript(t, workDir, "prepare", env)
 		if err != nil {
 			t.Fatalf("second prepare failed: %v\n%s", err, out)
 		}

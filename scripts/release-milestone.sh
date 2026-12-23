@@ -79,6 +79,15 @@ prepare() {
 		return 0
 	fi
 
+	# Annotated tags embed a tagger identity, and CI runners have none
+	# configured; without this, git tag -a fails with "Committer identity
+	# unknown" (regression covered in TestReleaseMilestonePrepare).
+	if ! git config user.name >/dev/null 2>&1; then
+		git config user.name "github-actions[bot]"
+	fi
+	if ! git config user.email >/dev/null 2>&1; then
+		git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+	fi
 	git tag -a "$RELEASE_TAG" -m "$RELEASE_TAG" "$VERIFIED_COMMIT" \
 		|| fail "cannot create tag $RELEASE_TAG at $VERIFIED_COMMIT"
 	git push origin "refs/tags/$RELEASE_TAG" || fail "cannot push tag $RELEASE_TAG"
