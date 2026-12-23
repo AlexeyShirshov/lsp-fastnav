@@ -93,7 +93,7 @@ command = "fastnav"
 
 - Open buffers are parsed by the C# extractor from `didOpen`/`didChange` text; the overlay replaces disk content until `didClose`.
 - Closed files are found via ripgrep declaration search under the workspace roots.
-- A background disk scan is cached as JSON under the user cache dir (`lsp-fastnav/index`), refreshed async at most once a minute; implementations also grep on demand.
+- The disk index is warmed in the background once the server initializes — including on a cold cache with no index file yet — and refreshed async at most once a minute; implementations also grep on demand.
 
 ## Limitations
 
