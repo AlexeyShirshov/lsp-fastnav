@@ -115,13 +115,15 @@ Run `./fastnav` — it speaks LSP over stdio; drive it from an editor.
 
 ## Releasing
 
-Tag an annotated release and push the tag:
+Releases are cut from milestone branches named `release/X.Y.Z`: work lands there through PRs, and merging the release PR into `main` triggers the Release milestone workflow. It verifies the exact merge commit, re-runs formatting/vet/tests/build on it, creates the annotated `vX.Y.Z` tag, cross-builds linux/darwin/windows amd64/arm64 binaries, publishes `checksums.txt`, and creates a GitHub Release with generated notes. The workflow can also be dispatched manually on `main` with a merged release PR number to retry or backfill a release.
+
+Tagging manually still works and goes through the Release workflow, which validates the tag format and that the tagged commit is on `main`:
 
 ```sh
 git tag -a v0.1.0 -m "v0.1.0" && git push origin v0.1.0
 ```
 
-The Release workflow validates the tag format and that the tagged commit is on `main`, cross-builds linux/darwin/windows amd64/arm64 binaries, publishes `checksums.txt`, and creates a GitHub Release with generated notes. Running the Release workflow manually (`workflow_dispatch`) is a dry run: it builds and uploads artifacts only, with no GitHub Release.
+Running the Release workflow manually (`workflow_dispatch`) is a dry run: it builds and uploads artifacts only, with no GitHub Release.
 
 ## License
 
