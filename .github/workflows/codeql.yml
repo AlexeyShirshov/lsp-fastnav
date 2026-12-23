@@ -29,16 +29,16 @@ jobs:
             build-mode: none
     steps:
       - uses: actions/checkout@v7
-      - name: Initialize CodeQL for ${{ matrix.language }}
-        uses: github/codeql-action/init@v4
-        with:
-          languages: ${{ matrix.language }}
-          build-mode: ${{ matrix.build-mode }}
       - if: ${{ matrix.build-mode == 'manual' }}
         name: Set up Go
         uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+      - name: Initialize CodeQL for ${{ matrix.language }}
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
       - if: ${{ matrix.build-mode == 'manual' }}
         name: Build for CodeQL (${{ matrix.language }})
         run: go build ./...
