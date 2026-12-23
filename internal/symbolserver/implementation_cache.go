@@ -2,7 +2,6 @@ package symbolserver
 
 import (
 	"context"
-	"os"
 	"slices"
 	"time"
 
@@ -14,14 +13,6 @@ type implementationCache struct {
 	records     []symbolindex.Record
 	updates     <-chan []symbolindex.Record
 	nextRefresh time.Time
-}
-
-func (s *server) hasImplementationCache() bool {
-	if s.implementationIndex.dir == "" || len(s.roots) == 0 {
-		return false
-	}
-	info, err := os.Stat(symbolindex.StorePath(s.implementationIndex.dir, s.roots))
-	return err == nil && info.Mode().IsRegular()
 }
 
 func (c *implementationCache) applyUpdates() {

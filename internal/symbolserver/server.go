@@ -74,8 +74,8 @@ func Serve(in io.Reader, out io.Writer, cacheDir string) error {
 		if err := rpc.Send(reply); err != nil {
 			return err
 		}
-		if msg.Method == "workspace/symbol" || msg.Method == "textDocument/implementation" ||
-			(msg.Method == "initialize" && s.hasImplementationCache()) {
+		if rpcErr == nil && (msg.Method == "initialize" || msg.Method == "workspace/symbol" ||
+			msg.Method == "textDocument/implementation") {
 			s.refreshImplementations(ctx)
 		}
 	}
